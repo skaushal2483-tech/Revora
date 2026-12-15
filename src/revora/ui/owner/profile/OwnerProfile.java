@@ -3,7 +3,6 @@ package revora.ui.owner.profile;
 import java.util.Scanner;
 
 import revora.model.Owner;
-import revora.model.Vehicle;
 
 import revora.manager.OwnerManager;
 import revora.manager.VehicleManager;
@@ -183,11 +182,17 @@ public class OwnerProfile {
         String firstName = getValidName(
                 "  Enter New First Name: ", "First Name");
 
-        saveChanges();
+        String oldValue = owner.getFirstName();
 
         owner.setFirstName(firstName);
 
-        System.out.println("\n  First name updated successfully!");
+        if (ownerManager.updateOwner(owner)) {
+            System.out.println("\n  First name updated successfully!");
+        } else {
+            owner.setFirstName(oldValue);
+            System.out.println("\n  Unable to save first name.");
+        }
+
         pause();
     }
 
@@ -200,11 +205,17 @@ public class OwnerProfile {
         String lastName = getValidName(
                 "  Enter New Last Name: ", "Last Name");
 
-        saveChanges();
+        String oldValue = owner.getLastName();
 
         owner.setLastName(lastName);
 
-        System.out.println("\n  Last name updated successfully!");
+        if (ownerManager.updateOwner(owner)) {
+            System.out.println("\n  Last name updated successfully!");
+        } else {
+            owner.setLastName(oldValue);
+            System.out.println("\n  Unable to save last name.");
+        }
+
         pause();
     }
 
@@ -244,11 +255,17 @@ public class OwnerProfile {
             break;
         }
 
-        saveChanges();
+        String oldValue = owner.getPhoneNumber();
 
         owner.setPhoneNumber(phone);
 
-        System.out.println("\n  Phone number updated successfully!");
+        if (ownerManager.updateOwner(owner)) {
+            System.out.println("\n  Phone number updated successfully!");
+        } else {
+            owner.setPhoneNumber(oldValue);
+            System.out.println("\n  Unable to save phone number.");
+        }
+
         pause();
     }
 
@@ -260,11 +277,17 @@ public class OwnerProfile {
         String city = getValidName(
                 "  Enter New City: ", "City");
 
-        saveChanges();
+        String oldValue = owner.getCity();
 
         owner.setCity(city);
 
-        System.out.println("\n  City updated successfully!");
+        if (ownerManager.updateOwner(owner)) {
+            System.out.println("\n  City updated successfully!");
+        } else {
+            owner.setCity(oldValue);
+            System.out.println("\n  Unable to save city.");
+        }
+
         pause();
     }
 
@@ -290,11 +313,17 @@ public class OwnerProfile {
             }
         }
 
-        saveChanges();
+        String oldValue = owner.getPinCode();
 
         owner.setPinCode(pinCode);
 
-        System.out.println("\n  PIN code updated successfully!");
+        if (ownerManager.updateOwner(owner)) {
+            System.out.println("\n  PIN code updated successfully!");
+        } else {
+            owner.setPinCode(oldValue);
+            System.out.println("\n  Unable to save PIN code.");
+        }
+
         pause();
     }
 
@@ -353,15 +382,21 @@ public class OwnerProfile {
                     "  Passwords do not match. Try again.");
         }
 
-        saveChanges();
+        String oldValue = owner.getPassword();
 
         owner.setPassword(newPassword);
 
-        System.out.println("\n  Password changed successfully!");
+        if (ownerManager.updateOwner(owner)) {
+            System.out.println("\n  Password changed successfully!");
+        } else {
+            owner.setPassword(oldValue);
+            System.out.println("\n  Unable to save password.");
+        }
+
         pause();
     }
 
-    // Delete Owner Account with Cascading Deletion
+    // Delete Owner Account
     private boolean deleteAccount() {
 
         System.out.println("\n============================================================");
@@ -404,27 +439,9 @@ public class OwnerProfile {
             return false;
         }
 
-        String ownerId = owner.getOwnerId();
-
-        boolean deleted = ownerManager.deleteOwner(ownerId);
+        boolean deleted = ownerManager.deleteOwner(owner.getOwnerId());
 
         if (deleted) {
-
-            // Remove all service requests belonging to the owner
-            serviceManager.removeRequestsByOwner(ownerId);
-
-            // Remove odometer and fuel records for owned vehicles
-            for (Vehicle vehicle :
-                    vehicleManager.getVehiclesByOwner(ownerId)) {
-
-                String vehicleId = vehicle.getVehicleId();
-
-                odometerManager.removeRecordsByVehicle(vehicleId);
-                fuelManager.removeRecordsByVehicle(vehicleId);
-            }
-
-            // Remove all vehicles belonging to the owner
-            vehicleManager.removeVehiclesByOwner(ownerId);
 
             System.out.println(
                     "\n  Your account and all associated records have been deleted.");
@@ -463,13 +480,6 @@ public class OwnerProfile {
                 System.out.println("  " + e.getMessage());
             }
         }
-    }
-
-    // Save Confirmation
-    private void saveChanges() {
-        System.out.print(
-                "\n  Press ENTER to save changes...");
-        scanner.nextLine();
     }
 
     // Pause Screen
