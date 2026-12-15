@@ -93,29 +93,19 @@ public class VehicleRemoval {
 
             if (removed) {
 
-                // Remove associated service requests
-                serviceManager.removeRequestsByVehicle(
-                        vehicle.getVehicleId());
-
-                // Remove associated odometer records
-                odometerManager.removeRecordsByVehicle(
-                        vehicle.getVehicleId());
-
-                // Remove associated fuel records
-                fuelManager.removeRecordsByVehicle(
-                        vehicle.getVehicleId());
-
                 System.out.println(
                         "\n  VEHICLE AND ASSOCIATED RECORDS REMOVED SUCCESSFULLY!");
 
             } else {
 
-                System.out.println("\n  UNABLE TO REMOVE VEHICLE.");
+                System.out.println(
+                        "\n  UNABLE TO REMOVE VEHICLE.");
             }
 
         } else {
 
-            System.out.println("\n  VEHICLE REMOVAL CANCELLED.");
+            System.out.println(
+                    "\n  VEHICLE REMOVAL CANCELLED.");
         }
 
         pause();
@@ -123,7 +113,8 @@ public class VehicleRemoval {
 
     private void pause() {
 
-        System.out.print("\n  Press ENTER to continue...");
+        System.out.print(
+                "\n  Press ENTER to continue...");
         scanner.nextLine();
     }
 }

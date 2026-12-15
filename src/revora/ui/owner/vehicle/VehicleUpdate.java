@@ -42,7 +42,6 @@ public class VehicleUpdate {
                 .toUpperCase();
 
         try {
-
             InputValidator.validateVehicleNumber(registrationNumber);
 
         } catch (InvalidVehicleNumberException e) {
@@ -153,20 +152,33 @@ public class VehicleUpdate {
                         vehicleManager.findVehicleByRegistration(
                                 registration);
 
-                if (existing != null && existing != vehicle) {
+                if (existing != null
+                        && !existing.getVehicleId()
+                                .equals(vehicle.getVehicleId())) {
 
                     System.out.println(
                             "  Registration number already exists.");
                     continue;
                 }
 
-                saveChanges();
+                String oldValue = vehicle.getRegistrationNumber();
 
                 vehicle.setRegistrationNumber(registration);
 
-                System.out.println(
-                        "\n  Registration number updated successfully!");
-                break;
+                if (saveVehicle(vehicle)) {
+
+                    System.out.println(
+                            "\n  Registration number updated successfully!");
+                    break;
+
+                } else {
+
+                    vehicle.setRegistrationNumber(oldValue);
+
+                    System.out.println(
+                            "\n  Unable to save registration number.");
+                    break;
+                }
 
             } catch (InvalidVehicleNumberException e) {
 
@@ -183,11 +195,22 @@ public class VehicleUpdate {
         String brand = getValidInput(
                 "  Enter New Brand: ", "brand");
 
-        saveChanges();
+        String oldValue = vehicle.getBrand();
 
         vehicle.setBrand(brand);
 
-        System.out.println("\n  Brand updated successfully!");
+        if (saveVehicle(vehicle)) {
+
+            System.out.println("\n  Brand updated successfully!");
+
+        } else {
+
+            vehicle.setBrand(oldValue);
+
+            System.out.println("\n  Unable to save brand.");
+        }
+
+        pause();
     }
 
     // Update Model
@@ -198,11 +221,22 @@ public class VehicleUpdate {
         String model = getValidInput(
                 "  Enter New Model: ", "model");
 
-        saveChanges();
+        String oldValue = vehicle.getModel();
 
         vehicle.setModel(model);
 
-        System.out.println("\n  Model updated successfully!");
+        if (saveVehicle(vehicle)) {
+
+            System.out.println("\n  Model updated successfully!");
+
+        } else {
+
+            vehicle.setModel(oldValue);
+
+            System.out.println("\n  Unable to save model.");
+        }
+
+        pause();
     }
 
     // Update Manufacturing Year
@@ -225,12 +259,23 @@ public class VehicleUpdate {
                             "Enter a valid manufacturing year.");
                 }
 
-                saveChanges();
+                int oldValue = vehicle.getManufacturingYear();
 
                 vehicle.setManufacturingYear(year);
 
-                System.out.println(
-                        "\n  Manufacturing year updated successfully!");
+                if (saveVehicle(vehicle)) {
+
+                    System.out.println(
+                            "\n  Manufacturing year updated successfully!");
+
+                } else {
+
+                    vehicle.setManufacturingYear(oldValue);
+
+                    System.out.println(
+                            "\n  Unable to save manufacturing year.");
+                }
+
                 break;
 
             } catch (NumberFormatException e) {
@@ -242,6 +287,8 @@ public class VehicleUpdate {
                 System.out.println("  " + e.getMessage());
             }
         }
+
+        pause();
     }
 
     // Update Fuel Type
@@ -285,14 +332,25 @@ public class VehicleUpdate {
             break;
         }
 
-        saveChanges();
+        String oldValue = vehicle.getFuelType();
 
         vehicle.setFuelType(fuelType);
 
-        System.out.println("\n  Fuel type updated successfully!");
+        if (saveVehicle(vehicle)) {
+
+            System.out.println("\n  Fuel type updated successfully!");
+
+        } else {
+
+            vehicle.setFuelType(oldValue);
+
+            System.out.println("\n  Unable to save fuel type.");
+        }
+
+        pause();
     }
 
-    // Reusable Brand and Model Validation
+    // Validate Brand and Model
     private String getValidInput(
             String message, String fieldType) {
 
@@ -318,11 +376,10 @@ public class VehicleUpdate {
         }
     }
 
-    private void saveChanges() {
+    // Save Updated Vehicle To Database
+    private boolean saveVehicle(Vehicle vehicle) {
 
-        System.out.print(
-                "\n  Press ENTER to save changes...");
-        scanner.nextLine();
+        return vehicleManager.updateVehicle(vehicle);
     }
 
     private void pause() {
