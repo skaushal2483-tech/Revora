@@ -3,16 +3,19 @@ package revora.ui;
 import java.util.Scanner;
 
 import revora.manager.OwnerManager;
+import revora.manager.MechanicManager;
 import revora.manager.VehicleManager;
 import revora.manager.ServiceManager;
 import revora.manager.OdometerManager;
 import revora.manager.FuelManager;
+import revora.ui.AboutUs;
 
 public class WelcomeMenu {
 
     private Scanner scanner;
 
     private OwnerManager ownerManager;
+    private MechanicManager mechanicManager;
     private VehicleManager vehicleManager;
     private ServiceManager serviceManager;
     private OdometerManager odometerManager;
@@ -23,6 +26,7 @@ public class WelcomeMenu {
         scanner = new Scanner(System.in);
 
         ownerManager = new OwnerManager();
+        mechanicManager = new MechanicManager();
         vehicleManager = new VehicleManager();
         serviceManager = new ServiceManager();
         odometerManager = new OdometerManager();
@@ -60,22 +64,21 @@ public class WelcomeMenu {
                 switch (choice) {
 
                     case 1:
-                        System.out.println("\n   About REVORA");
-                        System.out.println(
-                                "   Our story is coming soon...");
-                        pause();
+
+                        AboutUs aboutUs = new AboutUs(scanner);
+                        aboutUs.displayAboutUs();
                         break;
 
                     case 2:
 
-                        AuthenticationMenu authenticationMenu =
-                                new AuthenticationMenu(
-                                        scanner,
-                                        ownerManager,
-                                        vehicleManager,
-                                        serviceManager,
-                                        odometerManager,
-                                        fuelManager);
+                        AuthenticationMenu authenticationMenu = new AuthenticationMenu(
+                                scanner,
+                                ownerManager,
+                                mechanicManager,
+                                vehicleManager,
+                                serviceManager,
+                                odometerManager,
+                                fuelManager);
 
                         authenticationMenu.displayAuthenticationMenu();
                         break;
@@ -85,6 +88,7 @@ public class WelcomeMenu {
                                 "\n   Thank you for choosing REVORA.");
                         System.out.println(
                                 "   Drive Safe. Stay Ahead.");
+                        System.out.println();
                         break;
 
                     default:
@@ -106,7 +110,6 @@ public class WelcomeMenu {
     }
 
     private void pause() {
-
         System.out.print("\n   Press ENTER to continue...");
         scanner.nextLine();
     }

@@ -3,8 +3,10 @@ package revora.ui;
 import java.util.Scanner;
 
 import revora.model.Owner;
+import revora.model.Mechanic;
 
 import revora.manager.OwnerManager;
+import revora.manager.MechanicManager;
 import revora.manager.VehicleManager;
 import revora.manager.ServiceManager;
 import revora.manager.OdometerManager;
@@ -12,12 +14,16 @@ import revora.manager.FuelManager;
 
 import revora.ui.auth.OwnerLogin;
 import revora.ui.auth.OwnerRegistration;
+import revora.ui.auth.MechanicLogin;
+import revora.ui.auth.MechanicRegistration;
+import revora.ui.mechanic.MechanicDashboard;
 
 public class AuthenticationMenu {
 
     private Scanner scanner;
 
     private OwnerManager ownerManager;
+    private MechanicManager mechanicManager;
     private VehicleManager vehicleManager;
     private ServiceManager serviceManager;
     private OdometerManager odometerManager;
@@ -26,6 +32,7 @@ public class AuthenticationMenu {
     public AuthenticationMenu(
             Scanner scanner,
             OwnerManager ownerManager,
+            MechanicManager mechanicManager,
             VehicleManager vehicleManager,
             ServiceManager serviceManager,
             OdometerManager odometerManager,
@@ -33,6 +40,7 @@ public class AuthenticationMenu {
 
         this.scanner = scanner;
         this.ownerManager = ownerManager;
+        this.mechanicManager = mechanicManager;
         this.vehicleManager = vehicleManager;
         this.serviceManager = serviceManager;
         this.odometerManager = odometerManager;
@@ -53,7 +61,8 @@ public class AuthenticationMenu {
             System.out.println("   1. Mechanic Login");
             System.out.println("   2. Owner Login");
             System.out.println("   3. Owner Registration");
-            System.out.println("   4. Exit");
+            System.out.println("   4. Mechanic Registration");
+            System.out.println("   5. Exit");
             System.out.println("============================================================");
 
             System.out.print("\n   Enter your choice: ");
@@ -65,30 +74,40 @@ public class AuthenticationMenu {
                 switch (choice) {
 
                     case 1:
-                        System.out.println(
-                                "\n   Mechanic Login coming soon...");
-                        pause();
+
+                        MechanicLogin mechanicLogin = new MechanicLogin(scanner, mechanicManager);
+
+                        Mechanic loggedInMechanic = mechanicLogin.loginMechanic();
+
+                        if (loggedInMechanic != null) {
+
+                            MechanicDashboard dashboard = new MechanicDashboard(
+                                    scanner,
+                                    loggedInMechanic,
+                                    mechanicManager,
+                                    serviceManager);
+
+                            dashboard.displayDashboard();
+                        }
+
                         break;
 
                     case 2:
 
-                        OwnerLogin ownerLogin =
-                                new OwnerLogin(scanner, ownerManager);
+                        OwnerLogin ownerLogin = new OwnerLogin(scanner, ownerManager);
 
-                        Owner loggedInOwner =
-                                ownerLogin.loginOwner();
+                        Owner loggedInOwner = ownerLogin.loginOwner();
 
                         if (loggedInOwner != null) {
 
-                            OwnerDashboard dashboard =
-                                    new OwnerDashboard(
-                                            scanner,
-                                            loggedInOwner,
-                                            ownerManager,
-                                            vehicleManager,
-                                            serviceManager,
-                                            odometerManager,
-                                            fuelManager);
+                            OwnerDashboard dashboard = new OwnerDashboard(
+                                    scanner,
+                                    loggedInOwner,
+                                    ownerManager,
+                                    vehicleManager,
+                                    serviceManager,
+                                    odometerManager,
+                                    fuelManager);
 
                             dashboard.displayDashboard();
                         }
@@ -97,14 +116,21 @@ public class AuthenticationMenu {
 
                     case 3:
 
-                        OwnerRegistration registration =
-                                new OwnerRegistration(
-                                        scanner, ownerManager);
+                        OwnerRegistration registration = new OwnerRegistration(
+                                scanner, ownerManager);
 
                         registration.registerOwner();
                         break;
 
                     case 4:
+
+                        MechanicRegistration mechanicRegistration = new MechanicRegistration(
+                                scanner, mechanicManager);
+
+                        mechanicRegistration.registerMechanic();
+                        break;
+
+                    case 5:
 
                         System.out.println(
                                 "\n   Returning to the welcome page...");
@@ -124,7 +150,7 @@ public class AuthenticationMenu {
                 pause();
             }
 
-        } while (choice != 4);
+        } while (choice != 5);
     }
 
     private void pause() {
