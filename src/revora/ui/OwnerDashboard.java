@@ -15,6 +15,9 @@ import revora.ui.owner.vehicle.VehicleMenu;
 import revora.ui.owner.service.ServiceMenu;
 import revora.ui.owner.service.ServiceHistory;
 import revora.ui.owner.mileage.MileageFuelMenu;
+import revora.ui.owner.OwnerSummary;
+import revora.ui.owner.VehicleHealthReport;
+import revora.ui.owner.ServiceCostEstimator;
 
 public class OwnerDashboard {
 
@@ -69,7 +72,10 @@ public class OwnerDashboard {
             System.out.println("   3. Service Management");
             System.out.println("   4. Service History");
             System.out.println("   5. Mileage & Fuel Tracking");
-            System.out.println("   6. Logout");
+            System.out.println("   6. Owner Summary");
+            System.out.println("   7. Vehicle Health Report");
+            System.out.println("   8. Service Cost Estimator");
+            System.out.println("   9. Logout");
             System.out.println();
             System.out.println("============================================================");
 
@@ -150,6 +156,36 @@ public class OwnerDashboard {
 
                     case 6:
 
+                        OwnerSummary summary = new OwnerSummary(
+                                scanner,
+                                owner,
+                                vehicleManager,
+                                serviceManager);
+
+                        summary.displaySummary();
+                        break;
+
+                    case 7:
+
+                        VehicleHealthReport healthReport = new VehicleHealthReport(
+                                scanner,
+                                owner,
+                                vehicleManager,
+                                serviceManager,
+                                odometerManager,
+                                fuelManager);
+
+                        healthReport.displayReport();
+                        break;
+
+                    case 8:
+                        ServiceCostEstimator estimator = new ServiceCostEstimator(scanner);
+
+                        estimator.displayEstimator();
+                        break;
+
+                    case 9:
+
                         System.out.println("\n   LOGGING OUT OF REVORA...");
                         System.out.println("   DRIVE SAFE. SEE YOU AGAIN!");
                         break;
@@ -168,7 +204,7 @@ public class OwnerDashboard {
                 pause();
             }
 
-        } while (choice != 6);
+        } while (choice != 9);
     }
 
     private void pause() {
