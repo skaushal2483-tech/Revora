@@ -9,6 +9,7 @@ public class ServiceRequest {
     private String requestId;
     private String ownerId;
     private String vehicleId;
+    private String mechanicId;
     private ServiceCategory serviceCategory;
     private String description;
     private LocalDate preferredDate;
@@ -38,6 +39,14 @@ public class ServiceRequest {
 
     public String getVehicleId() {
         return vehicleId;
+    }
+
+    public String getMechanicId() {
+        return mechanicId;
+    }
+
+    public void setMechanicId(String mechanicId) {
+        this.mechanicId = mechanicId;
     }
 
     public ServiceCategory getServiceCategory() {

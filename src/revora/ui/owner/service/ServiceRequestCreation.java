@@ -27,9 +27,8 @@ public class ServiceRequestCreation {
     private VehicleManager vehicleManager;
     private ServiceManager serviceManager;
 
-    private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("dd-MM-uuuu")
-                    .withResolverStyle(ResolverStyle.STRICT);
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd-MM-uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
 
     public ServiceRequestCreation(Scanner scanner, Owner owner,
             VehicleManager vehicleManager, ServiceManager serviceManager) {
@@ -42,8 +41,7 @@ public class ServiceRequestCreation {
 
     public void createServiceRequest() {
 
-        ArrayList<Vehicle> vehicles =
-                vehicleManager.getVehiclesByOwner(owner.getOwnerId());
+        ArrayList<Vehicle> vehicles = vehicleManager.getVehiclesByOwner(owner.getOwnerId());
 
         System.out.println("\n============================================================");
         System.out.println("                   REQUEST A SERVICE");
@@ -103,8 +101,7 @@ public class ServiceRequestCreation {
             return;
         }
 
-        ServiceCategory selectedCategory =
-                categories[categoryChoice - 1];
+        ServiceCategory selectedCategory = categories[categoryChoice - 1];
 
         // Enter Description
         String description;
@@ -161,6 +158,17 @@ public class ServiceRequestCreation {
 
         // Create Service Request
         String requestId = serviceManager.generateRequestId();
+
+        if (requestId == null) {
+            System.out.println(
+                    "\n  Unable to generate service request ID.");
+
+            System.out.println(
+                    "  Please try again later.");
+
+            pause();
+            return;
+        }
 
         ServiceRequest request = new ServiceRequest(
                 requestId,

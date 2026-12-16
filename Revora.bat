@@ -1,39 +1,46 @@
 @echo off
-setlocal
+title REVORA - Clean Build and Run
 
-:: Anchor to the folder containing Revora.bat
 cd /d "%~dp0"
 
-where javac >nul 2>nul
-if %errorlevel% neq 0 (
-    echo [ERROR] javac not found. Install a JDK and add its bin folder to PATH.
-    pause
-    exit /b 1
-)
+echo ==========================================
+echo          REVORA PROJECT
+echo ==========================================
+echo.
 
-echo Cleaning bin folder...
-if exist "bin" (
-    rmdir /s /q "bin"
-)
-mkdir "bin"
+echo [1/4] Cleaning previous compiled files...
 
-echo Compiling Java source files...
-dir /s /b "src\*.java" > "sources.txt"
-javac -encoding UTF-8 -d "bin" -sourcepath "src" @"sources.txt"
-set COMPILE_STATUS=%errorlevel%
-del "sources.txt"
+if exist bin rmdir /s /q bin
+mkdir bin
 
-if %COMPILE_STATUS% neq 0 (
-    echo.
-    echo [ERROR] Compilation failed! Fix the errors above and try again.
-    pause
-    exit /b %COMPILE_STATUS%
-)
+echo Clean completed!
+echo.
 
-echo Running revora.Main...
-echo ----------------------------------------
-java -cp "bin" revora.Main
+echo [2/4] Collecting Java source files...
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$files = @(Get-ChildItem 'src' -Recurse -Filter '*.java' | ForEach-Object { $_.FullName }); if ($files.Count -eq 0) { Write-Host 'No Java files found!'; exit 1 }; Write-Host ('Found ' + $files.Count + ' Java files.'); & javac -cp 'lib\mysql-connector-j-26.10.0.jar' -d bin $files; exit $LASTEXITCODE"
+
+if errorlevel 1 goto compile_error
 
 echo.
-echo ----------------------------------------
+echo [3/4] Compilation successful!
+echo.
+
+echo [4/4] Starting REVORA...
+echo ==========================================
+echo.
+
+java -cp "bin;lib\mysql-connector-j-26.10.0.jar" revora.Main
+
 pause
+exit /b
+
+:compile_error
+echo.
+echo ==========================================
+echo       COMPILATION FAILED!
+echo ==========================================
+echo Previous compiled files were cleared.
+echo Please check the errors above.
+pause
+exit /b
