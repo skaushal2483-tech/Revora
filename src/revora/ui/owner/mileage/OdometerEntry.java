@@ -48,7 +48,6 @@ public class OdometerEntry {
         System.out.println("Registration: "
                 + vehicle.getRegistrationNumber());
 
-        // Reading Date
         LocalDate readingDate;
 
         try {
@@ -80,7 +79,6 @@ public class OdometerEntry {
             return;
         }
 
-        // Odometer Reading
         double reading;
 
         try {
@@ -106,7 +104,6 @@ public class OdometerEntry {
             return;
         }
 
-        // Get existing records
         ArrayList<OdometerRecord> odometerRecords =
                 odometerManager.getRecordsByVehicle(
                         vehicle.getVehicleId());
@@ -115,13 +112,14 @@ public class OdometerEntry {
                 fuelManager.getRecordsByVehicle(
                         vehicle.getVehicleId());
 
-        // Track the latest recorded date
         LocalDate latestRecordedDate = null;
 
-        // Validate against previous odometer records
+        // Validate against odometer records
         for (OdometerRecord previousRecord : odometerRecords) {
 
-            LocalDate previousDate = previousRecord.getReadingDate();
+            LocalDate previousDate =
+                    previousRecord.getReadingDate();
+
             double previousReading =
                     previousRecord.getOdometerReading();
 
@@ -130,7 +128,6 @@ public class OdometerEntry {
 
                 System.out.println(
                         "\nInvalid reading! An earlier date cannot");
-
                 System.out.println(
                         "have a higher odometer reading than a later date.");
 
@@ -143,7 +140,6 @@ public class OdometerEntry {
 
                 System.out.println(
                         "\nInvalid reading! Odometer reading cannot");
-
                 System.out.println(
                         "decrease compared to an earlier or same date.");
 
@@ -158,10 +154,12 @@ public class OdometerEntry {
             }
         }
 
-        // Validate against previous fuel records
+        // Validate against fuel records
         for (FuelRecord previousRecord : fuelRecords) {
 
-            LocalDate previousDate = previousRecord.getRefillDate();
+            LocalDate previousDate =
+                    previousRecord.getRefillDate();
+
             double previousReading =
                     previousRecord.getOdometerReading();
 
@@ -170,7 +168,6 @@ public class OdometerEntry {
 
                 System.out.println(
                         "\nInvalid reading! An earlier date cannot");
-
                 System.out.println(
                         "have a higher odometer reading than a later date.");
 
@@ -183,7 +180,6 @@ public class OdometerEntry {
 
                 System.out.println(
                         "\nInvalid reading! Odometer reading cannot");
-
                 System.out.println(
                         "decrease compared to an earlier or same date.");
 
@@ -198,24 +194,39 @@ public class OdometerEntry {
             }
         }
 
-        // Generate Record ID
         String recordId = odometerManager.generateRecordId();
+
+        if (recordId == null) {
+            System.out.println("\nUnable to generate record ID.");
+            pause();
+            return;
+        }
 
         OdometerRecord record = new OdometerRecord(
                 recordId,
                 vehicle.getVehicleId(),
                 readingDate,
-                reading);
+                reading
+        );
 
-        // Save Record
         if (odometerManager.addOdometerRecord(record)) {
 
-            // Update vehicle odometer only for the latest date
+            // Update vehicle only when this is the latest recorded date
             if (latestRecordedDate == null
                     || !readingDate.isBefore(latestRecordedDate)) {
 
-                vehicle.setCurrentOdometer(
-                        (int) Math.round(reading));
+                if (odometerManager.updateVehicleOdometer(
+                        vehicle.getVehicleId(), reading)) {
+
+                    vehicle.setCurrentOdometer(
+                            (int) Math.round(reading));
+
+                } else {
+
+                    System.out.println(
+                            "\nWarning: Reading saved, but vehicle odometer "
+                            + "could not be updated in the vehicle table.");
+                }
             }
 
             System.out.println(
