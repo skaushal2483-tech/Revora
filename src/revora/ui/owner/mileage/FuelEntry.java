@@ -48,7 +48,6 @@ public class FuelEntry {
         System.out.println("Registration: "
                 + vehicle.getRegistrationNumber());
 
-        // Refill Date
         LocalDate refillDate;
 
         try {
@@ -86,7 +85,6 @@ public class FuelEntry {
 
         try {
 
-            // Odometer Reading
             System.out.print("Enter Odometer Reading (KM): ");
 
             odometerReading = Double.parseDouble(
@@ -95,7 +93,6 @@ public class FuelEntry {
             InputValidator.validateNonNegativeNumber(
                     odometerReading, "Odometer reading");
 
-            // Get existing records
             ArrayList<OdometerRecord> odometerRecords =
                     odometerManager.getRecordsByVehicle(
                             vehicle.getVehicleId());
@@ -104,7 +101,7 @@ public class FuelEntry {
                     fuelManager.getRecordsByVehicle(
                             vehicle.getVehicleId());
 
-            // Validate against previous odometer records
+            // Validate against odometer records
             for (OdometerRecord previousRecord : odometerRecords) {
 
                 LocalDate previousDate =
@@ -130,7 +127,7 @@ public class FuelEntry {
                 }
             }
 
-            // Validate against previous fuel records
+            // Validate against fuel records
             for (FuelRecord previousRecord : fuelRecords) {
 
                 LocalDate previousDate =
@@ -156,7 +153,6 @@ public class FuelEntry {
                 }
             }
 
-            // Fuel Quantity
             System.out.print("Enter Fuel Quantity (Litres): ");
 
             fuelQuantity = Double.parseDouble(
@@ -165,7 +161,6 @@ public class FuelEntry {
             InputValidator.validatePositiveNumber(
                     fuelQuantity, "Fuel quantity");
 
-            // Price Per Litre
             System.out.print("Enter Price Per Litre (Rs.): ");
 
             pricePerLitre = Double.parseDouble(
@@ -187,22 +182,26 @@ public class FuelEntry {
             return;
         }
 
-        // Generate Record ID
         String recordId = fuelManager.generateRecordId();
 
-        // Create Fuel Record
+        if (recordId == null) {
+            System.out.println("\nUnable to generate record ID.");
+            pause();
+            return;
+        }
+
         FuelRecord record = new FuelRecord(
                 recordId,
                 vehicle.getVehicleId(),
                 refillDate,
                 odometerReading,
                 fuelQuantity,
-                pricePerLitre);
+                pricePerLitre
+        );
 
-        // Save Record
         if (fuelManager.addFuelRecord(record)) {
 
-            // Find the latest existing record date
+            // Find latest recorded date, excluding the new record
             LocalDate latestRecordedDate = null;
 
             for (OdometerRecord previousRecord :
@@ -239,8 +238,18 @@ public class FuelEntry {
             if (latestRecordedDate == null
                     || !refillDate.isBefore(latestRecordedDate)) {
 
-                vehicle.setCurrentOdometer(
-                        (int) Math.round(odometerReading));
+                if (odometerManager.updateVehicleOdometer(
+                        vehicle.getVehicleId(), odometerReading)) {
+
+                    vehicle.setCurrentOdometer(
+                            (int) Math.round(odometerReading));
+
+                } else {
+
+                    System.out.println(
+                            "\nWarning: Fuel record saved, but vehicle "
+                            + "odometer could not be updated.");
+                }
             }
 
             System.out.println("\nFuel refill recorded successfully!");

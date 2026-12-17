@@ -29,14 +29,26 @@ public class MechanicRegistration {
         System.out.println("\n============================================================");
         System.out.println("                  MECHANIC REGISTRATION");
         System.out.println("============================================================");
-
+        System.out.println("Enter 0 at any time to return to the previous menu.");
+        System.out.println ();
+        
         // First Name
         String firstName = getValidName(
                 "Enter First Name: ", "first name");
 
+        if (firstName == null) {
+            cancelRegistration();
+            return;
+        }
+
         // Last Name
         String lastName = getValidName(
                 "Enter Last Name: ", "last name");
+
+        if (lastName == null) {
+            cancelRegistration();
+            return;
+        }
 
         // Email
         String email;
@@ -44,7 +56,14 @@ public class MechanicRegistration {
         while (true) {
 
             System.out.print("Enter Email: ");
-            email = scanner.nextLine().trim().toLowerCase();
+            email = scanner.nextLine().trim();
+
+            if (email.equals("0")) {
+                cancelRegistration();
+                return;
+            }
+
+            email = email.toLowerCase();
 
             try {
 
@@ -73,6 +92,11 @@ public class MechanicRegistration {
             System.out.print("Enter Phone Number: ");
             phoneNumber = scanner.nextLine().trim();
 
+            if (phoneNumber.equals("0")) {
+                cancelRegistration();
+                return;
+            }
+
             try {
 
                 InputValidator.validatePhone(phoneNumber);
@@ -97,6 +121,11 @@ public class MechanicRegistration {
         MechanicSpecialization specialization =
                 selectSpecialization();
 
+        if (specialization == null) {
+            cancelRegistration();
+            return;
+        }
+
         // Password
         String password;
 
@@ -104,6 +133,11 @@ public class MechanicRegistration {
 
             System.out.print("Create Password: ");
             password = scanner.nextLine();
+
+            if (password.trim().equals("0")) {
+                cancelRegistration();
+                return;
+            }
 
             try {
 
@@ -123,6 +157,11 @@ public class MechanicRegistration {
 
             System.out.print("Confirm Password: ");
             confirmPassword = scanner.nextLine();
+
+            if (confirmPassword.trim().equals("0")) {
+                cancelRegistration();
+                return;
+            }
 
             if (!password.equals(confirmPassword)) {
 
@@ -200,6 +239,10 @@ public class MechanicRegistration {
             System.out.print(message);
             input = scanner.nextLine().trim();
 
+            if (input.equals("0")) {
+                return null;
+            }
+
             try {
 
                 InputValidator.validateName(input, fieldName);
@@ -226,11 +269,17 @@ public class MechanicRegistration {
                     (i + 1) + ". " + specializations[i]);
         }
 
+        System.out.println("0. Return to Previous Menu");
+
         while (true) {
 
             System.out.print("\nSelect Your Specialization: ");
 
             String input = scanner.nextLine().trim();
+
+            if (input.equals("0")) {
+                return null;
+            }
 
             try {
 
@@ -254,5 +303,12 @@ public class MechanicRegistration {
                         "Please enter a valid number.");
             }
         }
+    }
+
+    // Cancel Registration
+    private void cancelRegistration() {
+
+        System.out.println("\nRegistration cancelled.");
+        System.out.println("Returning to previous menu...");
     }
 }

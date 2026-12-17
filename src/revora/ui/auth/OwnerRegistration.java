@@ -25,19 +25,29 @@ public class OwnerRegistration {
         System.out.println("\n============================================================");
         System.out.println("                    OWNER REGISTRATION");
         System.out.println("============================================================");
-
+        System.out.println("Enter 0 at any time to return to the previous menu.");
+        System.out.println();
+        
         // First Name
         String firstName = getValidName("Enter First Name: ", "first name");
 
+        if (firstName == null) return;
+
         // Last Name
         String lastName = getValidName("Enter Last Name: ", "last name");
+
+        if (lastName == null) return;
 
         // Email
         String email;
 
         while (true) {
             System.out.print("Enter Email: ");
-            email = scanner.nextLine().trim().toLowerCase();
+            email = scanner.nextLine().trim();
+
+            if (email.equals("0")) return;
+
+            email = email.toLowerCase();
 
             try {
                 InputValidator.validateEmail(email);
@@ -60,6 +70,8 @@ public class OwnerRegistration {
             System.out.print("Enter Phone Number: ");
             phoneNumber = scanner.nextLine().trim();
 
+            if (phoneNumber.equals("0")) return;
+
             try {
                 InputValidator.validatePhone(phoneNumber);
 
@@ -77,12 +89,16 @@ public class OwnerRegistration {
         // City
         String city = getValidName("Enter City: ", "city name");
 
+        if (city == null) return;
+
         // PIN Code
         String pinCode;
 
         while (true) {
             System.out.print("Enter PIN Code: ");
             pinCode = scanner.nextLine().trim();
+
+            if (pinCode.equals("0")) return;
 
             try {
                 InputValidator.validatePinCode(pinCode);
@@ -100,6 +116,8 @@ public class OwnerRegistration {
             System.out.print("Create Password: ");
             password = scanner.nextLine();
 
+            if (password.trim().equals("0")) return;
+
             try {
                 InputValidator.validatePassword(password);
                 break;
@@ -115,6 +133,8 @@ public class OwnerRegistration {
         while (true) {
             System.out.print("Confirm Password: ");
             confirmPassword = scanner.nextLine();
+
+            if (confirmPassword.trim().equals("0")) return;
 
             if (!password.equals(confirmPassword)) {
                 System.out.println("Passwords do not match. Try again.");
@@ -165,6 +185,8 @@ public class OwnerRegistration {
         while (true) {
             System.out.print(message);
             input = scanner.nextLine().trim();
+
+            if (input.equals("0")) return null;
 
             try {
                 InputValidator.validateName(input, fieldName);
